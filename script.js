@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
 
   // Smooth navigation
@@ -45,6 +46,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (footerYear) {
     footerYear.textContent = new Date().getFullYear();
+  }
+
+  // AMARA Network Statistics
+  const serverCount = document.getElementById("server-count");
+  const userCount = document.getElementById("user-count");
+
+  async function loadNetworkStats() {
+    try {
+      const response = await fetch("/api/stats", {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Network statistics unavailable");
+      }
+
+      const data = await response.json();
+
+      if (
+        typeof data.servers !== "number" ||
+        typeof data.users !== "number"
+      ) {
+        throw new Error("Invalid statistics response");
+      }
+
+      if (serverCount) {
+        serverCount.textContent = data.servers.toLocaleString("en-US");
+      }
+
+      if (userCount) {
+        userCount.textContent = data.users.toLocaleString("en-US");
+      }
+
+    } catch (error) {
+      console.warn("AMARA network statistics could not be loaded.");
+    }
+  }
+
+  if (serverCount && userCount) {
+    loadNetworkStats();
+    setInterval(loadNetworkStats, 60000);
   }
 
   // Website initialization
