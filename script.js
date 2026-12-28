@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
   // Smooth navigation
@@ -87,6 +86,58 @@ document.addEventListener("DOMContentLoaded", () => {
   if (serverCount && userCount) {
     loadNetworkStats();
     setInterval(loadNetworkStats, 60000);
+  }
+
+  
+  // Responsive AMARA showcase video
+  const showcaseVideo = document.getElementById("amara-showcase-video");
+
+  if (showcaseVideo) {
+    const portraitSource =
+      "assets/videos/AMARA_Symphora_promo_vertical_v4.mp4";
+
+    const landscapeSource =
+      "assets/videos/AMARA_Symphora_promo_v4.mp4";
+
+    const portraitPhone = window.matchMedia(
+      "(max-width: 600px) and (orientation: portrait)"
+    );
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    function updateShowcaseVideo() {
+      const nextSource = portraitPhone.matches
+        ? portraitSource
+        : landscapeSource;
+
+      const currentSource = showcaseVideo.getAttribute("src");
+
+      if (!currentSource || !currentSource.endsWith(nextSource)) {
+        showcaseVideo.src = nextSource;
+        showcaseVideo.load();
+      }
+
+      if (reduceMotion.matches) {
+        showcaseVideo.pause();
+        return;
+      }
+
+      showcaseVideo.play().catch(() => {
+        // Browser may require visitor interaction.
+      });
+    }
+
+    updateShowcaseVideo();
+
+    if (portraitPhone.addEventListener) {
+      portraitPhone.addEventListener("change", updateShowcaseVideo);
+      reduceMotion.addEventListener("change", updateShowcaseVideo);
+    } else {
+      portraitPhone.addListener(updateShowcaseVideo);
+      reduceMotion.addListener(updateShowcaseVideo);
+    }
   }
 
   // Website initialization
